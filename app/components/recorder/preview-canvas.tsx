@@ -20,6 +20,7 @@ export const PreviewCanvas = ({
 }: PreviewCanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>();
+  const videoElementsRef = useRef<Map<string, HTMLVideoElement>>(new Map());
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -75,10 +76,14 @@ export const PreviewCanvas = ({
       sources.forEach((source, index) => {
         if (!source.active) return;
 
-        const video = document.createElement('video');
-        video.srcObject = source.stream;
-        video.autoplay = true;
-        video.muted = true;
+        let video = videoElementsRef.current.get(source.id);
+        if (!video) {
+          video = document.createElement('video');
+          video.srcObject = source.stream;
+          video.autoplay = true;
+          video.muted = true;
+          videoElementsRef.current.set(source.id, video);
+        }
 
         // Calculate dimensions based on source type and count
         const width = sources.length > 1 ? canvas.width / 2 : canvas.width;
@@ -105,6 +110,7 @@ export const PreviewCanvas = ({
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
+      videoElementsRef.current.clear();
     };
   }, [sources, effect]);
 

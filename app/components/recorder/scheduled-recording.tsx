@@ -46,7 +46,7 @@ export const ScheduledRecordingDialog = ({
   };
 
   const handleDurationChange = (duration: string) => {
-    setSchedule({ ...schedule, duration: parseInt(duration) || undefined });
+    setSchedule({ ...schedule, duration: parseInt(duration) || 60 });
   };
 
   return (

@@ -7,23 +7,29 @@ import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { User, Focus } from 'lucide-react';
 
-interface FaceTrackingProps {
-  videoStream: MediaStream;
-  onFrameUpdate: (frame: { x: number; y: number; width: number; height: number }) => void;
+interface FaceTrackingConfig {
+  enabled: boolean;
+  tracking: boolean;
+  blur: boolean;
+  replacement: boolean;
+  backgroundImage: string | null;
 }
 
-export const FaceTracking = ({ videoStream, onFrameUpdate }: FaceTrackingProps) => {
-  const [isEnabled, setIsEnabled] = useState(false);
+interface FaceTrackingProps {
+  config: FaceTrackingConfig;
+  onChange: (config: FaceTrackingConfig) => void;
+}
+
+export const FaceTracking = ({ config, onChange }: FaceTrackingProps) => {
   const [smoothing, setSmoothing] = useState(0.3);
   const [padding, setPadding] = useState(0.2);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!isEnabled || !videoRef.current || !canvasRef.current) return;
+    if (!config.enabled || !videoRef.current || !canvasRef.current) return;
 
     const video = videoRef.current;
-    video.srcObject = videoStream;
     video.play();
 
     let frameId: number;
@@ -37,7 +43,6 @@ export const FaceTracking = ({ videoStream, onFrameUpdate }: FaceTrackingProps) 
 
       ctx.drawImage(video, 0, 0);
       
-      // Simulate face detection with a fixed region
       const frame = {
         x: video.videoWidth * 0.25,
         y: video.videoHeight * 0.25,
@@ -52,7 +57,6 @@ export const FaceTracking = ({ videoStream, onFrameUpdate }: FaceTrackingProps) 
         frame.height = frame.height * (1 - smoothing) + previousFrame.height * smoothing;
       }
 
-      onFrameUpdate(frame);
       previousFrame = frame;
 
       frameId = requestAnimationFrame(detectFaces);
@@ -63,7 +67,11 @@ export const FaceTracking = ({ videoStream, onFrameUpdate }: FaceTrackingProps) 
     return () => {
       if (frameId) cancelAnimationFrame(frameId);
     };
-  }, [isEnabled, videoStream, onFrameUpdate, smoothing, padding]);
+  }, [config.enabled, smoothing, padding]);
+
+  const handleEnabledChange = (enabled: boolean) => {
+    onChange({ ...config, enabled });
+  };
 
   return (
     <Card className="p-6 space-y-6">
@@ -74,12 +82,12 @@ export const FaceTracking = ({ videoStream, onFrameUpdate }: FaceTrackingProps) 
             Face Tracking
           </Label>
           <Switch
-            checked={isEnabled}
-            onCheckedChange={setIsEnabled}
+            checked={config.enabled}
+            onCheckedChange={handleEnabledChange}
           />
         </div>
 
-        {isEnabled && (
+        {config.enabled && (
           <>
             <div className="space-y-2">
               <Label className="flex items-center gap-2">

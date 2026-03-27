@@ -105,9 +105,10 @@ export const CaptionStyles = ({ style, onChange }: CaptionStylesProps) => {
           <ToggleGroup
             type="single"
             value={style.alignment}
-            onValueChange={(alignment) =>
-              alignment && onChange({ ...style, alignment })
-            }
+            onValueChange={(alignment) => {
+              if (!alignment) return;
+              onChange({ ...style, alignment: alignment as "left" | "center" | "right" });
+            }}
           >
             <ToggleGroupItem value="left">
               <AlignLeft className="h-4 w-4" />

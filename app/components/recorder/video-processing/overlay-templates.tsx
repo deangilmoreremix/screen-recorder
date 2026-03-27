@@ -76,7 +76,7 @@ export const OverlayTemplates = () => {
                 <Label>Background Color</Label>
                 <ColorPicker
                   color={customization.backgroundColor}
-                  onChange={(color) => setCustomization({ ...customization, backgroundColor })}
+                  onChange={(color) => setCustomization({ ...customization, backgroundColor: color })}
                 />
               </div>
             </div>

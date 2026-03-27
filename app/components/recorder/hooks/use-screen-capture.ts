@@ -13,12 +13,12 @@ export const useScreenCapture = () => {
           displaySurface: 'monitor',
           logicalSurface: true,
           cursor: 'always'
-        },
+        } as any,
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           sampleRate: 44100
-        }
+        } as any
       });
 
       setStream(mediaStream);

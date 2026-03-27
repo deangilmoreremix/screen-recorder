@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import * as Tone from 'tone';
 
 interface AudioProcessingOptions {
@@ -16,11 +16,38 @@ interface AudioProcessingOptions {
 
 export const useAudioProcessing = () => {
   const [isProcessing, setIsProcessing] = useState(false);
-  const [audioContext] = useState(() => new (window.AudioContext || (window as any).webkitAudioContext)());
+  const audioContextRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    const initAudioContext = () => {
+      if (!audioContextRef.current) {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
+    };
+
+    const handleInteraction = () => {
+      initAudioContext();
+      document.removeEventListener('click', handleInteraction);
+      document.removeEventListener('keydown', handleInteraction);
+    };
+
+    document.addEventListener('click', handleInteraction);
+    document.addEventListener('keydown', handleInteraction);
+
+    return () => {
+      document.removeEventListener('click', handleInteraction);
+      document.removeEventListener('keydown', handleInteraction);
+    };
+  }, []);
 
   const processAudioStream = useCallback(async (stream: MediaStream, options: AudioProcessingOptions = {}) => {
     try {
       setIsProcessing(true);
+
+      if (!audioContextRef.current) {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
+      const audioContext = audioContextRef.current;
 
       // Create audio source from stream
       const source = audioContext.createMediaStreamSource(stream);
@@ -76,7 +103,7 @@ export const useAudioProcessing = () => {
     } finally {
       setIsProcessing(false);
     }
-  }, [audioContext]);
+  }, []);
 
   const applyAudioEffect = useCallback(async (buffer: AudioBuffer, effect: 'reverb' | 'delay' | 'distortion') => {
     await Tone.start();
@@ -104,6 +131,6 @@ export const useAudioProcessing = () => {
     isProcessing,
     processAudioStream,
     applyAudioEffect,
-    audioContext
+    audioContext: audioContextRef.current
   };
 };

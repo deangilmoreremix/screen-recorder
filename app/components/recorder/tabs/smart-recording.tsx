@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import {
-  Motion,
+  Moon,
   Mic,
   Brain,
   Timer,
@@ -51,12 +51,12 @@ export const SmartRecording = () => {
   return (
     <Card className="p-6 space-y-6">
       <div className="space-y-6">
-        {/* Motion Detection */}
+        {/* Moon Detection */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <Label className="flex items-center gap-2">
-              <Motion className="w-4 h-4" />
-              Motion Detection Recording
+              <Moon className="w-4 h-4" />
+              Moon Detection Recording
             </Label>
             <Switch
               checked={settings.motionDetection.enabled}

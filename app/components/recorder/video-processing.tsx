@@ -6,32 +6,39 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { VideoProcessingOptions } from "./types";
+import { VideoProcessingOptions, VideoEffect } from "./types";
 import {
   FastForward,
-  Transition,
+  Shuffle,
   Scissors,
   Wand2,
   Layers
 } from "lucide-react";
 
 interface VideoProcessingProps {
-  options: VideoProcessingOptions;
-  onChange: (options: VideoProcessingOptions) => void;
+  onProcessingChange: (options: VideoProcessingOptions) => void;
 }
 
-export const VideoProcessing = ({ options, onChange }: VideoProcessingProps) => {
+export const VideoProcessing = ({ onProcessingChange }: VideoProcessingProps) => {
+  const [options, setOptions] = useState<VideoProcessingOptions>({
+    speed: 1,
+    transition: { type: "fade", duration: 500 }
+  });
   const [showEffectsPanel, setShowEffectsPanel] = useState(false);
 
   const handleSpeedChange = (value: number[]) => {
-    onChange({ ...options, speed: value[0] });
+    const newOptions = { ...options, speed: value[0] };
+    setOptions(newOptions);
+    onProcessingChange(newOptions);
   };
 
-  const handleTransitionChange = (type: "fade" | "slide" | "zoom") => {
-    onChange({
+  const handleShuffleChange = (type: "fade" | "slide" | "zoom") => {
+    const newOptions = {
       ...options,
       transition: { type, duration: options.transition?.duration || 500 }
-    });
+    };
+    setOptions(newOptions);
+    onProcessingChange(newOptions);
   };
 
   return (
@@ -56,8 +63,8 @@ export const VideoProcessing = ({ options, onChange }: VideoProcessingProps) => 
 
         <div className="space-y-2">
           <Label className="flex items-center gap-2">
-            <Transition className="w-4 h-4" />
-            Transitions
+            <Shuffle className="w-4 h-4" />
+            Shuffles
           </Label>
           <div className="grid grid-cols-3 gap-2">
             {["fade", "slide", "zoom"].map((type) => (
@@ -66,7 +73,7 @@ export const VideoProcessing = ({ options, onChange }: VideoProcessingProps) => 
                 variant={
                   options.transition?.type === type ? "default" : "outline"
                 }
-                onClick={() => handleTransitionChange(type as any)}
+                onClick={() => handleShuffleChange(type as any)}
                 className="capitalize"
               >
                 {type}
@@ -83,9 +90,11 @@ export const VideoProcessing = ({ options, onChange }: VideoProcessingProps) => 
             </Label>
             <Switch
               checked={options.motionDetection}
-              onCheckedChange={(checked) =>
-                onChange({ ...options, motionDetection: checked })
-              }
+              onCheckedChange={(checked) => {
+                const newOptions = { ...options, motionDetection: checked };
+                setOptions(newOptions);
+                onProcessingChange(newOptions);
+              }}
             />
           </div>
         </div>
@@ -109,23 +118,27 @@ export const VideoProcessing = ({ options, onChange }: VideoProcessingProps) => 
             <div className="grid grid-cols-2 gap-2 mt-2">
               <Button
                 variant="outline"
-                onClick={() =>
-                  onChange({
+                onClick={() => {
+                  const newOptions = {
                     ...options,
-                    effects: [...(options.effects || []), "slowmo"]
-                  })
-                }
+                    effects: [...(options.effects || []), "slowmo" as VideoEffect]
+                  };
+                  setOptions(newOptions);
+                  onProcessingChange(newOptions);
+                }}
               >
                 Slow Motion
               </Button>
               <Button
                 variant="outline"
-                onClick={() =>
-                  onChange({
+                onClick={() => {
+                  const newOptions = {
                     ...options,
-                    effects: [...(options.effects || []), "timelapse"]
-                  })
-                }
+                    effects: [...(options.effects || []), "timelapse" as VideoEffect]
+                  };
+                  setOptions(newOptions);
+                  onProcessingChange(newOptions);
+                }}
               >
                 Timelapse
               </Button>
@@ -141,8 +154,8 @@ export const VideoProcessing = ({ options, onChange }: VideoProcessingProps) => 
             </Label>
             <Switch
               checked={options.region?.enabled}
-              onCheckedChange={(checked) =>
-                onChange({
+              onCheckedChange={(checked) => {
+                const newOptions = {
                   ...options,
                   region: {
                     enabled: checked,
@@ -151,8 +164,10 @@ export const VideoProcessing = ({ options, onChange }: VideoProcessingProps) => 
                     width: 100,
                     height: 100
                   }
-                })
-              }
+                };
+                setOptions(newOptions);
+                onProcessingChange(newOptions);
+              }}
             />
           </div>
 
@@ -162,12 +177,14 @@ export const VideoProcessing = ({ options, onChange }: VideoProcessingProps) => 
                 <Label>Width (%)</Label>
                 <Slider
                   value={[options.region.width]}
-                  onValueChange={([width]) =>
-                    onChange({
+                  onValueChange={([width]) => {
+                    const newOptions = {
                       ...options,
-                      region: { ...options.region, width }
-                    })
-                  }
+                      region: { ...options.region!, width }
+                    };
+                    setOptions(newOptions);
+                    onProcessingChange(newOptions);
+                  }}
                   min={10}
                   max={100}
                   step={1}
@@ -177,12 +194,14 @@ export const VideoProcessing = ({ options, onChange }: VideoProcessingProps) => 
                 <Label>Height (%)</Label>
                 <Slider
                   value={[options.region.height]}
-                  onValueChange={([height]) =>
-                    onChange({
+                  onValueChange={([height]) => {
+                    const newOptions = {
                       ...options,
-                      region: { ...options.region, height }
-                    })
-                  }
+                      region: { ...options.region!, height }
+                    };
+                    setOptions(newOptions);
+                    onProcessingChange(newOptions);
+                  }}
                   min={10}
                   max={100}
                   step={1}

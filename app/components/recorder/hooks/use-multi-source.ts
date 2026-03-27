@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
-import { StreamSource } from '../types';
+import { StreamSource, Position } from '../types';
 
 interface MultiSourceOptions {
   maxSources?: number;
@@ -51,14 +51,6 @@ export const useMultiSource = (options: MultiSourceOptions = {}) => {
         }
 
         stream = await navigator.mediaDevices.getDisplayMedia(displayMediaOptions);
-
-        if (sourceOptions?.region) {
-          const { x, y, width, height } = sourceOptions.region;
-          const videoTrack = stream.getVideoTracks()[0];
-          await videoTrack.applyConstraints({
-            advanced: [{ cropTo: { x, y, width, height } }]
-          });
-        }
       } else {
         stream = await navigator.mediaDevices.getUserMedia({
           video: {

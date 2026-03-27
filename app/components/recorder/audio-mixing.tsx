@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Volume2, Mic, Music, Waveform } from "lucide-react";
+import { Volume2, Mic, Music, Activity } from "lucide-react";
 
 interface AudioTrack {
   id: string;
@@ -100,7 +100,7 @@ export const AudioMixing = () => {
 
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
-                  <Waveform className="w-4 h-4" />
+                  <Activity className="w-4 h-4" />
                   Equalizer
                 </Label>
                 {Object.entries(track.effects.eq).map(([band, value]) => (

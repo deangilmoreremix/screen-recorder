@@ -32,7 +32,7 @@ export const VideoFeatures = () => {
           onEffectChange={setVideoEffect}
           onLayoutChange={setLayout}
           onFormatChange={setFormat}
-          onChromaKeyChange={setChromaKey}
+          onChromaKeyChange={(settings) => setChromaKey({ ...chromaKey, ...settings })}
         />
       </TabsContent>
 

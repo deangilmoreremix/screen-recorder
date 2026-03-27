@@ -6,7 +6,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
-import { Music2, Volume2, Waveform } from 'lucide-react';
+import { Music2, Volume2, Activity } from 'lucide-react';
 import { useAudioProcessor } from './use-audio-processor';
 import { Progress } from '@/components/ui/progress';
 
@@ -73,7 +73,7 @@ export const AudioProcessor = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Waveform className="w-4 h-4" />
+            <Activity className="w-4 h-4" />
             <Label htmlFor="remove-silence">Remove Silence</Label>
           </div>
           <Switch

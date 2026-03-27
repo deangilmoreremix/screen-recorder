@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { StreamSource } from "./types";
+import { StreamSource, Position, Size } from "./types";
 
 export const useMultiSource = () => {
   const [sources, setSources] = useState<StreamSource[]>([]);

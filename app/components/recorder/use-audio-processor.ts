@@ -30,8 +30,8 @@ export const useAudioProcessor = (options: AudioProcessorOptions = {}) => {
   const toneRef = useRef<Tone.ToneAudioBuffer | null>(null);
 
   const detectSilence = useCallback(async (audioBuffer: AudioBuffer, onProgress?: (progress: number) => void) => {
-    const { silenceThreshold = DEFAULT_OPTIONS.silenceThreshold, 
-            minSilenceDuration = DEFAULT_OPTIONS.minSilenceDuration } = options;
+    const { silenceThreshold = DEFAULT_OPTIONS.silenceThreshold!, 
+            minSilenceDuration = DEFAULT_OPTIONS.minSilenceDuration! } = options;
     
     const rawData = audioBuffer.getChannelData(0);
     const segments: AudioSegment[] = [];
@@ -77,7 +77,7 @@ export const useAudioProcessor = (options: AudioProcessorOptions = {}) => {
     toneRef.current = toneBuffer;
 
     const player = new Tone.Player(toneBuffer).toDestination();
-    const effects: Record<string, Tone.Effect> = {
+    const effects: Record<string, any> = {
       'echo': new Tone.FeedbackDelay('8n', 0.5),
       'reverb': new Tone.Reverb(3),
       'pitch': new Tone.PitchShift(12),
@@ -93,11 +93,12 @@ export const useAudioProcessor = (options: AudioProcessorOptions = {}) => {
 
   const processAudio = useCallback(async (
     audioBlob: Blob, 
-    options: {
+    processOptions: {
       removeSilences?: boolean;
       effect?: string;
       backgroundMusic?: string;
       musicVolume?: number;
+      onProgress?: (progress: number) => void;
     } = {}
   ) => {
     setIsProcessing(true);
@@ -106,12 +107,12 @@ export const useAudioProcessor = (options: AudioProcessorOptions = {}) => {
       const ctx = new AudioContext();
       let audioBuffer = await ctx.decodeAudioData(arrayBuffer);
 
-      if (options.effect) {
-        const player = await applyAudioEffect(audioBuffer, options.effect);
+      if (processOptions.effect) {
+        const player = await applyAudioEffect(audioBuffer, processOptions.effect);
         // Process the audio with the effect...
       }
       
-      if (options.removeSilences) {
+      if (processOptions.removeSilences) {
         const silenceSegments = await detectSilence(audioBuffer);
         setSegments(silenceSegments);
         // Remove silence segments...
@@ -137,7 +138,7 @@ export const useAudioProcessor = (options: AudioProcessorOptions = {}) => {
         mediaRecorder.start();
         setTimeout(() => {
           mediaRecorder.stop();
-          options.onProgress?.(1);
+          processOptions.onProgress?.(1);
         }, audioBuffer.duration * 1000);
       });
     } finally {
@@ -162,7 +163,7 @@ export const useAudioProcessor = (options: AudioProcessorOptions = {}) => {
       barRadius: 3,
     });
     
-    wavesurferRef.current.loadDecodedBuffer(audioBuffer);
+    (wavesurferRef.current as any).loadDecodedBuffer(audioBuffer);
   }, []);
 
   return {

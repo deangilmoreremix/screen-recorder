@@ -7,28 +7,29 @@ import { VoiceActivator } from "../smart-recording/voice-activator";
 import { FaceTracking } from "../smart-recording/face-tracking";
 import { AutoHighlight } from "../smart-recording/auto-highlight";
 import { useState } from "react";
+import { MotionDetectionConfig, VoiceActivationConfig, FaceTrackingConfig } from "../types";
 
 export const SmartFeatures = () => {
-  const [motionConfig, setMotionConfig] = useState({
+  const [motionConfig, setMotionConfig] = useState<MotionDetectionConfig>({
     enabled: false,
     sensitivity: 0.5,
     threshold: 0.3,
     zones: []
   });
 
-  const [voiceConfig, setVoiceConfig] = useState({
+  const [voiceConfig, setVoiceConfig] = useState<VoiceActivationConfig>({
     enabled: false,
     threshold: -40,
     delay: 1,
     minDuration: 2
   });
 
-  const [faceConfig, setFaceConfig] = useState({
+  const [faceConfig, setFaceConfig] = useState<FaceTrackingConfig>({
     enabled: false,
     tracking: true,
     blur: false,
     replacement: false,
-    backgroundImage: null as string | null
+    backgroundImage: null
   });
 
   return (

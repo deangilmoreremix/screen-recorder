@@ -50,7 +50,7 @@ export const useSmartRecording = (options: SmartRecordingOptions = {}) => {
         }
         
         const motionLevel = diff / (canvas.width * canvas.height);
-        if (motionLevel > (options.motionDetection.sensitivity || 0.1)) {
+        if (motionLevel > (options.motionDetection?.sensitivity || 0.1)) {
           setIsActive(true);
         } else {
           setIsActive(false);
@@ -79,7 +79,7 @@ export const useSmartRecording = (options: SmartRecordingOptions = {}) => {
       analyser.getByteFrequencyData(dataArray);
       const average = dataArray.reduce((a, b) => a + b) / bufferLength;
       
-      if (average > (options.voiceActivation.threshold || -50)) {
+      if (average > (options.voiceActivation?.threshold || -50)) {
         setIsActive(true);
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
       } else {

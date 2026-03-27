@@ -1,76 +1,101 @@
 "use client";
 
 import { useEffect, useRef } from 'react';
-import WaveSurfer from 'wavesurfer.js';
 import { Card } from "@/components/ui/card";
 
 interface AudioVisualizationProps {
   stream: MediaStream;
   height?: number;
   waveColor?: string;
-  progressColor?: string;
+  backgroundColor?: string;
 }
 
 export const AudioVisualization = ({
   stream,
   height = 100,
   waveColor = '#4f46e5',
-  progressColor = '#312e81'
+  backgroundColor = 'transparent'
 }: AudioVisualizationProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const wavesurferRef = useRef<WaveSurfer>();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const animationRef = useRef<number>();
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-    const wavesurfer = WaveSurfer.create({
-      container: containerRef.current,
-      height,
-      waveColor,
-      progressColor,
-      cursorWidth: 0,
-      barWidth: 2,
-      barGap: 1,
-      barRadius: 3,
-      normalize: true,
-      interact: false,
-      mediaControls: false
-    });
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
     const audioContext = new AudioContext();
     const source = audioContext.createMediaStreamSource(stream);
     const analyser = audioContext.createAnalyser();
     source.connect(analyser);
+    analyser.fftSize = 2048;
 
-    const dataArray = new Uint8Array(analyser.frequencyBinCount);
-    
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+
+    const dpr = window.devicePixelRatio || 1;
+    const canvasWidth = canvas.offsetWidth;
+
+    const resizeCanvas = () => {
+      if (!canvas) return;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = `${canvasWidth}px`;
+      canvas.style.height = `${height}px`;
+      ctx.scale(dpr, dpr);
+    };
+
+    resizeCanvas();
+
     const draw = () => {
+      if (!ctx || !canvas) return;
+
       analyser.getByteTimeDomainData(dataArray);
-      wavesurfer.loadDecodedBuffer(createAudioBuffer(dataArray, audioContext));
-      requestAnimationFrame(draw);
+
+      ctx.fillStyle = backgroundColor;
+      ctx.fillRect(0, 0, canvasWidth, height);
+
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = waveColor;
+      ctx.beginPath();
+
+      const sliceWidth = canvasWidth / bufferLength;
+      let x = 0;
+
+      for (let i = 0; i < bufferLength; i++) {
+        const v = dataArray[i] / 128.0;
+        const y = (v * height) / 2;
+
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+
+        x += sliceWidth;
+      }
+
+      ctx.lineTo(canvasWidth, height / 2);
+      ctx.stroke();
+
+      animationRef.current = requestAnimationFrame(draw);
     };
 
     draw();
-    wavesurferRef.current = wavesurfer;
 
     return () => {
-      wavesurfer.destroy();
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
       audioContext.close();
     };
-  }, [stream, height, waveColor, progressColor]);
-
-  const createAudioBuffer = (dataArray: Uint8Array, context: AudioContext) => {
-    const buffer = context.createBuffer(1, dataArray.length, context.sampleRate);
-    const channelData = buffer.getChannelData(0);
-    for (let i = 0; i < dataArray.length; i++) {
-      channelData[i] = (dataArray[i] - 128) / 128;
-    }
-    return buffer;
-  };
+  }, [stream, height, waveColor, backgroundColor]);
 
   return (
     <Card className="p-4">
-      <div ref={containerRef} />
+      <canvas ref={canvasRef} style={{ display: 'block' }} />
     </Card>
   );
 };

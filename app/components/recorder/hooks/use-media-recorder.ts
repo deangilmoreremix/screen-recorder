@@ -8,6 +8,16 @@ interface MediaRecorderOptions {
   onError?: (error: Error) => void;
 }
 
+const getSupportedCodec = () => {
+  const codecs = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  for (const codec of codecs) {
+    if (MediaRecorder.isTypeSupported(codec)) {
+      return codec;
+    }
+  }
+  return 'video/webm';
+};
+
 export const useMediaRecorder = (options: MediaRecorderOptions = {}) => {
   const [isRecording, setIsRecording] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -17,7 +27,7 @@ export const useMediaRecorder = (options: MediaRecorderOptions = {}) => {
   const startRecording = useCallback(async (stream: MediaStream) => {
     try {
       const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: 'video/webm;codecs=vp9'
+        mimeType: getSupportedCodec()
       });
 
       mediaRecorder.ondataavailable = (event) => {
@@ -27,8 +37,9 @@ export const useMediaRecorder = (options: MediaRecorderOptions = {}) => {
         }
       };
 
-      mediaRecorder.onerror = (event) => {
-        options.onError?.(event.error);
+      mediaRecorder.onerror = (event: Event) => {
+        const mediaRecorderError = (event as unknown as { error: Error }).error;
+        options.onError?.(mediaRecorderError);
         toast.error('Recording error occurred');
       };
 

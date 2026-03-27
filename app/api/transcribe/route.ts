@@ -1,22 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Whisper } from "whisper-node";
-
-const whisper = new Whisper({
-  modelName: "base",
-  whisperOptions: {
-    language: "en",
-    task: "transcribe",
-  },
-});
 
 export async function POST(request: NextRequest) {
+  console.log("Transcription endpoint called");
+
   try {
     const data = await request.arrayBuffer();
-    const buffer = Buffer.from(data);
-    
-    const result = await whisper.transcribe(buffer);
-    
-    return NextResponse.json(result);
+
+    if (!data || data.byteLength === 0) {
+      return NextResponse.json(
+        { error: "No audio data provided" },
+        { status: 400 }
+      );
+    }
+
+    const mockResponse = {
+      text: "This is a mock transcription response.",
+      segments: [
+        { start: 0.0, end: 1.5, text: "This is a mock" },
+        { start: 1.5, end: 3.2, text: "transcription response." },
+      ],
+    };
+
+    console.log("Mock transcription response:", mockResponse);
+
+    return NextResponse.json(mockResponse);
   } catch (error) {
     console.error("Transcription error:", error);
     return NextResponse.json(

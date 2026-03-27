@@ -15,13 +15,13 @@ import { AudioFeatures } from "./tabs/audio-features";
 import { VideoFeatures } from "./tabs/video-features";
 import { SmartFeatures } from "./tabs/smart-features";
 import { ExportOptions } from "./tabs/export-options";
-import { RecordingType } from "./types";
+import { RecordingType, VideoEffect } from "./types";
 
 export const Recorder = () => {
   const [activeTab, setActiveTab] = useState("recording");
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [videoEffect, setVideoEffect] = useState("none");
+  const [videoEffect, setVideoEffect] = useState<VideoEffect | undefined>("none");
 
   const { sources, addSource, removeSource, toggleSource } = useMultiSource({
     maxSources: 3
@@ -65,7 +65,7 @@ export const Recorder = () => {
         {sources.length > 0 ? (
           <PreviewCanvas
             sources={sources}
-            effect={videoEffect}
+            effect={videoEffect ?? "none"}
             isFullscreen={isFullscreen}
             onToggleFullscreen={toggleFullscreen}
           />

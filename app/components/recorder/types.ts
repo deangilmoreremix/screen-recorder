@@ -26,6 +26,14 @@ export interface VoiceActivationConfig {
   minDuration: number;
 }
 
+export interface FaceTrackingConfig {
+  enabled: boolean;
+  tracking: boolean;
+  blur: boolean;
+  replacement: boolean;
+  backgroundImage: string | null;
+}
+
 export interface SmartRecordingConfig {
   motionDetection?: MotionDetectionConfig;
   voiceActivation?: VoiceActivationConfig;
@@ -53,6 +61,23 @@ export interface VideoProcessingConfig {
   mixing?: {
     sources: string[];
     layout: LayoutTemplate;
+  };
+}
+
+export interface VideoProcessingOptions {
+  speed?: number;
+  transition?: {
+    type: "fade" | "slide" | "zoom";
+    duration: number;
+  };
+  motionDetection?: boolean;
+  effects?: VideoEffect[];
+  region?: {
+    enabled: boolean;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
   };
 }
 
@@ -125,6 +150,7 @@ export interface StreamSource {
   type: "screen" | "camera";
   stream: MediaStream;
   active: boolean;
+  settings?: MediaTrackSettings;
   position?: Position;
   size?: Size;
   effect?: VideoEffect;
@@ -178,4 +204,10 @@ export interface CaptionStyle {
     y: number;
   };
   alignment: "left" | "center" | "right";
+}
+
+export interface ScheduledRecording {
+  startTime: Date;
+  type: RecordingType;
+  duration: number;
 }

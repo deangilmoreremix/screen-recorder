@@ -13,7 +13,7 @@ import {
   Move3D,
   Layers,
   FastForward,
-  Transition
+  Shuffle
 } from "lucide-react";
 import { useState } from "react";
 import { ColorPicker } from "../color-picker";
@@ -62,8 +62,8 @@ export const VideoEnhancements = () => {
 
         <div className="space-y-2">
           <Label className="flex items-center gap-2">
-            <Transition className="w-4 h-4" />
-            Transitions
+            <Shuffle className="w-4 h-4" />
+            Shuffles
           </Label>
           <div className="grid grid-cols-4 gap-2">
             {["none", "fade", "slide", "zoom"].map((type) => (

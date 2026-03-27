@@ -9,6 +9,7 @@ export const useVoiceActivation = (config: VoiceActivationConfig) => {
   const timeoutRef = useRef<number>();
   const analyserRef = useRef<AnalyserNode>();
   const dataArrayRef = useRef<Uint8Array>();
+  const cleanupRef = useRef<(() => void) | null>(null);
 
   const detectVoice = useCallback((stream: MediaStream) => {
     if (!config.enabled) return;
@@ -48,16 +49,22 @@ export const useVoiceActivation = (config: VoiceActivationConfig) => {
 
     checkAudioLevel();
 
-    return () => {
+    cleanupRef.current = () => {
       audioContext.close();
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
     };
+
+    return cleanupRef.current;
   }, [config]);
 
   useEffect(() => {
     return () => {
+      if (cleanupRef.current) {
+        cleanupRef.current();
+        cleanupRef.current = null;
+      }
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }

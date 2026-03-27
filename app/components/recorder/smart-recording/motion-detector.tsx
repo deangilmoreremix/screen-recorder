@@ -8,7 +8,7 @@ import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MotionDetectionConfig } from "../types";
-import { Motion, Plus, Trash2 } from "lucide-react";
+import { Move, Plus, Trash2 } from "lucide-react";
 
 interface MotionDetectorProps {
   config: MotionDetectionConfig;
@@ -49,8 +49,8 @@ export const MotionDetector = ({ config, onChange }: MotionDetectorProps) => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <Label className="flex items-center gap-2">
-            <Motion className="w-4 h-4" />
-            Motion Detection
+            <Move className="w-4 h-4" />
+            Move Detection
           </Label>
           <Switch
             checked={config.enabled}

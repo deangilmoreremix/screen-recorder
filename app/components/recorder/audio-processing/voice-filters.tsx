@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
-import { Mic, Music, Waveform } from "lucide-react";
+import { Mic, Music, Activity } from "lucide-react";
 
 export const VoiceFilters = () => {
   const [filters, setFilters] = useState({
